@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EventHub</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    background: linear-gradient(to right, #dfe9f3, #ffffff);
+}
+
+/* HEADER */
+.hero {
+    text-align: center;
+    padding: 25px;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    color: white;
+}
+
+.hero h2 {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* MAIN GRID */
+.container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+    padding: 25px;
+}
+
+/* LEFT SIDE */
+.left {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* TOP BOXES */
+.top-boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* GLASS CARDS */
+.card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    padding: 18px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    border: 1px solid rgba(255,255,255,0.4);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* INPUT */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+/* BUTTON */
+button {
+    background: #6c63ff;
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #574fd6;
+}
+
+/* EVENTS */
+.event-box {
+    background: rgba(255,255,255,0.8);
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+}
+
+/* STATS */
+.stat {
+    padding: 18px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.blue {
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+    color: white;
+}
+
+.green {
+    background: linear-gradient(to right, #43e97b, #38f9d7);
+    color: white;
+}
+
+/* REG LIST */
+#regList {
+    min-height: 80px;
+    padding-left: 15px;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 15px;
+    margin-top: 20px;
+    font-size: 13px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="hero">
+    <h2>✨ Join Exciting Events Around You</h2>
+</div>
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+    <div class="left">
+
+        <!-- ADD + REGISTER -->
+        <div class="top-boxes">
+
+            <!-- Add -->
+            <div class="card">
+                <h4>➕ Add Event</h4>
+                <input id="eventName" placeholder="Event Name">
+                <input id="eventLocation" placeholder="Location">
+                <input id="eventSeats" type="number" placeholder="Seats">
+                <button onclick="addEvent()">Add</button>
+            </div>
+
+            <!-- Register -->
+            <div class="card">
+                <h4>📝 Register</h4>
+                <select id="eventSelect"></select>
+                <input id="studentName" placeholder="Your Name">
+                <input id="tickets" type="number" placeholder="Tickets">
+                <button onclick="registerEvent()">Register</button>
+            </div>
+
+        </div>
+
+        <!-- EVENTS COUNT -->
+        <div class="stat blue">
+            📅 Events: <b id="totalEvents">0</b>
+        </div>
+
+        <!-- REGISTRATION COUNT -->
+        <div class="stat green">
+            👥 Registrations: <b id="totalRegs">0</b>
+        </div>
+
+        <!-- REGISTRATION LIST -->
+        <div class="card">
+            <h4>📋 Registration List</h4>
+            <ul id="regList"></ul>
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="card">
+        <h4>🔥 All Events</h4>
+        <div id="events"></div>
+    </div>
+
+</div>
+
+<footer>
+    Made by Trusha Chougale  | Event Management
+</footer>
+
+<script>
+let events = [
+    {name:"Tech Fest", location:"AISSMS Pune", seats:200},
+    {name:"Music Festival", location:"MIT Pune", seats:300},
+    {name:"Startup Meet", location:"VIT Pune", seats:150}
+];
+
+let registrations = [];
+
+function displayEvents(){
+    let out="";
+    events.forEach(e=>{
+        out+=`<div class="event-box">
+        🎉 ${e.name}<br>
+        📍 ${e.location}<br>
+        🎟 Seats: ${e.seats}
+        </div>`;
+    });
+    document.getElementById("events").innerHTML = out;
+}
+
+function updateDropdown(){
+    let s=document.getElementById("eventSelect");
+    s.innerHTML="";
+    events.forEach((e,i)=>{
+        s.innerHTML+=`<option value="${i}">${e.name}</option>`;
+    });
+}
+
+function addEvent(){
+    let n=document.getElementById("eventName").value;
+    let l=document.getElementById("eventLocation").value;
+    let s=document.getElementById("eventSeats").value;
+
+    if(n===""){ alert("Enter data"); return;}
+
+    events.push({name:n, location:l, seats:parseInt(s)});
+    updateAll();
+}
+
+function registerEvent(){
+    let i=document.getElementById("eventSelect").value;
+    let n=document.getElementById("studentName").value;
+    let t=parseInt(document.getElementById("tickets").value);
+
+    if(n===""){ alert("Enter name"); return;}
+    if(events[i].seats<t){ alert("No seats"); return;}
+
+    events[i].seats-=t;
+    registrations.push(n+" → "+events[i].name);
+    updateAll();
+}
+
+function displayRegs(){
+    let out="";
+    registrations.forEach(r=>out+=`<li>${r}</li>`);
+    document.getElementById("regList").innerHTML=out;
+}
+
+function updateStats(){
+    document.getElementById("totalEvents").innerText=events.length;
+    document.getElementById("totalRegs").innerText=registrations.length;
+}
+
+function updateAll(){
+    displayEvents();
+    updateDropdown();
+    displayRegs();
+    updateStats();
+}
+
+updateAll();
+</script>
+
+</body>
+</html>
